@@ -1,0 +1,16 @@
+.ecg-chart-container {
+  width: 100%;
+  height: 100%;
+  background: white;
+  position: relative;
+  overflow: auto;
+}
+
+.ecg-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  background-color: white;
+}
+

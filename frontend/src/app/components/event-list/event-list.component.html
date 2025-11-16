@@ -1,0 +1,142 @@
+<div class="events-page">
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="nav-left">
+      <div class="logo">M</div>
+      <div class="logo-text">
+        <span class="logo-main">MoMe</span>
+        <span class="logo-sub">MONITOR ME</span>
+      </div>
+    </div>
+    <div class="nav-center">
+      <a href="#" class="nav-link active">Events</a>
+      <a href="#" class="nav-link">Staff</a>
+      <a href="#" class="nav-link">PCA</a>
+    </div>
+    <div class="nav-right">
+      <span class="user-email">Manohar;mailinator.com</span>
+      <span class="help-icon">?</span>
+    </div>
+  </nav>
+
+  <!-- Status Filters -->
+  <div class="status-filters">
+    <button 
+      class="status-filter" 
+      [class.active]="activeStatusFilter === 'unreviewed'"
+      (click)="onStatusFilterChange('unreviewed')">
+      Unreviewed
+      <span class="badge" *ngIf="getStatusCount('unreviewed') > 0">{{ getStatusCount('unreviewed') }}</span>
+    </button>
+    <button 
+      class="status-filter" 
+      [class.active]="activeStatusFilter === 'approved'"
+      (click)="onStatusFilterChange('approved')">
+      Approved
+      <span class="badge" *ngIf="getStatusCount('approved') > 0">{{ getStatusCount('approved') }}</span>
+    </button>
+    <button 
+      class="status-filter" 
+      [class.active]="activeStatusFilter === 'rejected'"
+      (click)="onStatusFilterChange('rejected')">
+      Rejected
+      <span class="badge" *ngIf="getStatusCount('rejected') > 0">{{ getStatusCount('rejected') }}</span>
+    </button>
+    <div class="status-filter-spacer"></div>
+    <button class="refresh-btn">Refresh in 52</button>
+  </div>
+
+  <!-- Events Table -->
+  <div class="events-container">
+    <div *ngIf="loading" class="loading">
+      <p>Loading events...</p>
+    </div>
+
+    <div *ngIf="error" class="error">
+      <p>{{ error }}</p>
+      <button (click)="loadEvents()" class="retry-btn">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="table-container">
+      <table class="events-table">
+        <thead>
+          <tr>
+            <th (click)="sort('patient')" class="sortable">
+              Patient Name {{ getSortIcon('patient') }}
+            </th>
+            <th>Device</th>
+            <th (click)="sort('event')" class="sortable">
+              Event {{ getSortIcon('event') }}
+            </th>
+            <th (click)="sort('time')" class="sortable">
+              Event Time (Practice) {{ getSortIcon('time') }}
+            </th>
+            <th>Time in Queue</th>
+            <th>Technician</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let event of displayedEvents" (click)="viewEvent(event.event_id)" class="table-row">
+            <td class="patient-name">{{ event.patient_id }}</td>
+            <td>Demo9911</td>
+            <td>
+              <span class="event-type" [ngClass]="getEventTypeClass(event.event_type)">
+                {{ event.event_type === 'AF' ? 'AFIB' : event.event_type }}
+              </span>
+            </td>
+            <td>{{ formatDate(event.event_time) }}</td>
+            <td>{{ getTimeInQueue(event.event_time) }}</td>
+            <td>System Admin</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination-container" *ngIf="filteredEvents.length > 0">
+        <div class="pagination">
+          <button 
+            class="page-btn nav-btn" 
+            [disabled]="currentPage === 1"
+            (click)="goToPage(currentPage - 1)"
+            title="Previous page">
+            «
+          </button>
+          
+          <div class="page-numbers">
+            <ng-container *ngFor="let page of getPageNumbers()">
+              <button 
+                *ngIf="page !== -1"
+                class="page-btn number-btn"
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)">
+                {{ page }}
+              </button>
+              <span *ngIf="page === -1" class="page-ellipsis">...</span>
+            </ng-container>
+          </div>
+          
+          <button 
+            class="page-btn nav-btn" 
+            [disabled]="currentPage === totalPages"
+            (click)="goToPage(currentPage + 1)"
+            title="Next page">
+            »
+          </button>
+        </div>
+        
+        <div class="items-per-page-section">
+          <span class="items-label">Items per page:</span>
+          <div class="items-per-page">
+            <button 
+              *ngFor="let count of [10, 25, 50, 100]"
+              class="items-btn"
+              [class.active]="itemsPerPage === count"
+              (click)="changeItemsPerPage(count)">
+              {{ count }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

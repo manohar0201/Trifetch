@@ -1,0 +1,207 @@
+<div class="event-detail-page">
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="nav-left">
+      <div class="logo">M</div>
+      <div class="logo-text">
+        <span class="logo-main">MoMe</span>
+        <span class="logo-sub">MONITOR</span>
+      </div>
+    </div>
+    <div class="nav-center">
+      <button (click)="goBack()" class="nav-link">Back to Queue</button>
+      <a href="/" class="nav-link">Events</a>
+      <a href="#" class="nav-link">Staff</a>
+      <a href="#" class="nav-link">PCA</a>
+    </div>
+    <div class="nav-right">
+      <span class="user-email">Manohar&#64;mailinator.com</span>
+      <span class="nav-icon">✉</span>
+      <span class="nav-icon">⚙</span>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <div class="main-content" *ngIf="!loading && !error && event">
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <!-- Status Filters -->
+      <div class="status-filters">
+        <button class="status-filter active">
+          Unreviewed <span class="badge red">15552</span>
+        </button>
+        <button class="status-filter">
+          PNG <span class="badge red">3</span>
+        </button>
+        <button class="status-filter">
+          Supervisor <span class="badge red">4</span>
+        </button>
+        <button class="status-filter">
+          Verbal <span class="badge red">104</span>
+        </button>
+        <button class="status-filter">
+          Holter <span class="badge red">35</span>
+        </button>
+        <button class="status-filter">Audit</button>
+      </div>
+
+      <!-- Event Info -->
+      <div class="event-info-section">
+        <div class="info-row">
+          <strong>EVENT:</strong>
+          <span class="event-type-value">{{ event.metadata.Event_Name }}</span>
+        </div>
+        <div class="info-row">
+          <strong>MAX HR:</strong>
+          <span>134 BPM</span>
+        </div>
+        <div class="info-row">
+          <strong>{{ formatEventTime(event.metadata.EventOccuredTime) }}</strong>
+        </div>
+        <div class="info-row">
+          <strong>PATIENT:</strong>
+          <span class="patient-id">{{ event.metadata.Patient_IR_ID }}</span>
+          <button class="criteria-btn">Show criteria...</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center ECG Chart Area -->
+    <div class="center-panel">
+      <div class="ecg-viewer">
+        <div class="ecg-header">
+          <div class="lead-labels">
+            <span class="lead-label">V1</span>
+            <span class="lead-label">V2</span>
+          </div>
+          <div class="ecg-settings">
+            <span class="setting">25 mm/sec</span>
+            <span class="setting">10 mm/mV</span>
+          </div>
+        </div>
+        <div class="ecg-chart-container">
+          <app-ecg-chart 
+            [ecgData]="event.ecg_data" 
+            [eventPosition]="event.event_position">
+          </app-ecg-chart>
+        </div>
+        <div class="ecg-timeline">
+          <span>0s00:00</span>
+          <span>00:15</span>
+          <span>00:30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <!-- Classification Field -->
+      <div class="classification-field">
+        <input 
+          type="text" 
+          class="classification-input" 
+          [value]="event.metadata.Event_Name + ' Confirmed'"
+          readonly>
+      </div>
+
+      <!-- Saved Strips -->
+      <div class="saved-strips-section">
+        <div class="section-title">Saved strips</div>
+        <div class="strip-item">
+          <span class="strip-time">3:45:24 AM</span>
+          <select class="strip-type">
+            <option>VTACH</option>
+            <option>AF</option>
+            <option>PAUSE</option>
+          </select>
+          <span class="strip-icon">📄</span>
+        </div>
+      </div>
+
+      <!-- Events Detected -->
+      <div class="events-detected-section">
+        <div class="section-title">EVENTS DETECTED (CUT STRIP TO CONFIRM)</div>
+        <div class="detected-event">
+          <span class="event-name">{{ event.metadata.Event_Name }}</span>
+          <span class="confirmed-badge">Confirmed</span>
+        </div>
+      </div>
+
+      <!-- AI Classification -->
+      <div class="ai-classification-section">
+        <div class="section-title">AI CLASSIFICATION</div>
+        <div class="decision-row">
+          <strong>Decision:</strong>
+          <span 
+            class="decision-value" 
+            [ngClass]="event.metadata.IsRejected === '1' ? 'rejected' : 'approved'">
+            {{ event.metadata.IsRejected === '1' ? 'REJECTED' : 'APPROVED' }}
+          </span>
+        </div>
+        <div class="reasoning-row">
+          <strong>Reasoning:</strong>
+          <p class="reasoning-text">
+            {{ getAIClassificationReasoning() }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="bottom-action-bar" *ngIf="!loading && !error && event">
+    <div class="action-group">
+      <button class="action-btn">
+        <span class="btn-icon">☑</span>
+        Create strip
+      </button>
+      <button class="action-btn dropdown">
+        Forward ▼
+      </button>
+      <button class="action-btn">
+        ▲ Notify
+      </button>
+      <button class="action-btn">
+        To PNG group
+      </button>
+    </div>
+
+    <div class="action-group">
+      <button class="action-btn accept-btn">
+        ✓ Accept
+      </button>
+      <label class="checkbox-label">
+        <input type="checkbox">
+        GET NEXT ON CLOSE
+      </label>
+    </div>
+
+    <div class="action-group">
+      <button class="nav-arrow-btn" title="First">◄◄</button>
+      <button class="nav-arrow-btn" title="Previous">◄</button>
+      <button class="nav-arrow-btn" title="Next">►</button>
+      <button class="nav-arrow-btn" title="Last">►►</button>
+      <button class="action-btn">Caliper</button>
+    </div>
+
+    <div class="action-group">
+      <button class="action-btn reject-btn">
+        ✗ Reject - Artifact
+      </button>
+      <button class="action-btn reject-btn">
+        ✗ Reject - Criteria
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <p>Loading event details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+    <button (click)="loadEvent()" class="retry-btn">Retry</button>
+  </div>
+</div>
